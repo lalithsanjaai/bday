@@ -295,7 +295,7 @@
   /* FINAL MESSAGE */
   #final-msg {
     position: fixed;
-    top: 30%;
+    top: 25%;
     left: 50%;
     transform: translateX(-50%);
     font-size: clamp(0.85rem, 1.8vw, 1.3rem);
@@ -416,35 +416,78 @@
   }
 
   @media (max-width: 768px) {
+    #intro-line {
+      white-space: normal;
+      width: 85vw;
+      line-height: 1.5;
+      letter-spacing: 0.15em;
+    }
+    #birthday-name {
+      width: 90vw;
+    }
+    #birthday-name .greeting {
+      letter-spacing: 0.2em;
+    }
+    #birthday-name .sub-line {
+      letter-spacing: 0.2em;
+      line-height: 1.4;
+      white-space: normal;
+    }
     #cards-container {
       flex-direction: column;
-      gap: 12px;
-      padding: 100px 20px 70px;
+      gap: 15px;
+      padding: 0;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      overflow-y: visible;
     }
     .card {
-      width: 90vw;
+      width: 85vw;
       min-height: auto;
-      padding: 18px 20px;
+      padding: 16px;
     }
-    .card-emoji { font-size: 2.2rem; }
-    #final-msg { bottom: auto; top: 7%; font-size: 0.95rem; }
+    .card-emoji { 
+      font-size: 2rem; 
+    }
+    .card-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    #final-msg { 
+      bottom: auto; 
+      top: 15%; 
+      font-size: 1.1rem; 
+      width: 90vw;
+      white-space: normal;
+      line-height: 1.4;
+    }
     
     #cartoon-popup {
-      bottom: auto; top: 3%; right: 5%;
-      transform: scale(0.85);
+      bottom: 5%; 
+      top: auto; 
+      right: 2%;
+      transform: scale(0.65);
     }
     @keyframes cartoonPop {
       0% { transform: translateZ(200px) scale(0) rotateY(-30deg); opacity: 0; }
-      100% { transform: translateZ(0) scale(0.85) rotateY(0deg); opacity: 1; }
+      100% { transform: translateZ(0) scale(0.65) rotateY(0deg); opacity: 1; }
     }
     @keyframes cartoonFloat {
-      0%, 100% { transform: translateZ(0) scale(0.85) translateY(0) rotateY(0deg); }
-      50% { transform: translateZ(20px) scale(0.9) translateY(-15px) rotateY(10deg); }
+      0%, 100% { transform: translateZ(0) scale(0.65) translateY(0) rotateY(0deg); }
+      50% { transform: translateZ(20px) scale(0.7) translateY(-10px) rotateY(10deg); }
     }
+    
+    #number20.shrink-corner {
+      animation: shrinkCornerMobile 1.2s cubic-bezier(0.16,1,0.3,1) forwards, pulseGoldMobile 3s ease-in-out infinite 1.2s;
+    }
+  }
+
+  @keyframes shrinkCornerMobile {
+    0%   { top: 50%; left: 50%; transform: translate(-50%,-50%) scale(1); font-size: clamp(18vw,22vw,300px); }
+    100% { top: 30px; left: 20px; transform: translate(0,0) scale(1); font-size: 2.2rem; }
+  }
+  @keyframes pulseGoldMobile {
+    0%, 100% { text-shadow: 0 0 10px #fcd34d, 0 0 20px #fcd34d88; opacity: 0.85; }
+    50%      { text-shadow: 0 0 20px #fcd34d, 0 0 40px #fcd34d, 0 0 60px #f59e0b88; opacity: 1; }
   }
 
   /* Footer Signature */
