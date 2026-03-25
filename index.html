@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy 20th Birthday ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #000008;
+    --violet: #c084fc;
+    --lilac: #f0abfc;
+    --gold: #fcd34d;
+    --rose: #fb7185;
+    --white: #f8fafc;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--white);
+  }
+
+  #canvas-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    perspective: 1000px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* FLASH OVERLAY */
+  #flash {
+    position: fixed;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+    transition: opacity 0.15s ease;
+  }
+
+  /* INTRO LINE */
+  #intro-line {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) translateY(10px);
+    font-size: clamp(0.9rem, 2vw, 1.4rem);
+    color: var(--violet);
+    letter-spacing: 0.3em;
+    text-align: center;
+    opacity: 0;
+    white-space: nowrap;
+    font-style: italic;
+    z-index: 10;
+    will-change: transform, opacity;
+    transition: opacity 1.2s cubic-bezier(0.16,1,0.3,1), transform 1.2s cubic-bezier(0.16,1,0.3,1);
+    text-shadow: 0 0 30px #c084fc88;
+    padding: 0 20px;
+  }
+  #intro-line.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  #intro-line.fade-out {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(-20px);
+  }
+
+  /* BIG 20 */
+  #number20 {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.01) translateZ(-2000px);
+    font-size: clamp(18vw, 22vw, 300px);
+    font-weight: 700;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    text-shadow:
+      0 0 40px #fcd34d,
+      0 0 80px #fcd34d99,
+      0 0 140px #f59e0b88,
+      0 0 200px #f59e0b44;
+    opacity: 0;
+    z-index: 10;
+    will-change: transform, opacity;
+    transition:
+      opacity 0.5s ease,
+      transform 0s;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+  #number20.explode {
+    animation: explode20 2.5s cubic-bezier(0.16,1,0.3,1) forwards, rotate20 8s linear 2.5s infinite;
+    opacity: 1;
+  }
+  #number20.shrink-corner {
+    animation: shrinkCorner 1.2s cubic-bezier(0.16,1,0.3,1) forwards, pulseGold 3s ease-in-out infinite 1.2s;
+    opacity: 1;
+  }
+
+  @keyframes explode20 {
+    0%   { transform: translate(-50%, -50%) scale(0.05) translateZ(-1000px) rotateY(-40deg); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1) translateZ(0px) rotateY(0deg); opacity: 1; }
+  }
+  @keyframes rotate20 {
+    0%   { transform: translate(-50%, -50%) rotateY(0deg); }
+    100% { transform: translate(-50%, -50%) rotateY(360deg); }
+  }
+  @keyframes shrinkCorner {
+    0%   { top: 50%; left: 50%; transform: translate(-50%,-50%) scale(1); font-size: clamp(18vw,22vw,300px); }
+    100% { top: 24px; left: 24px; transform: translate(0,0) scale(1); font-size: clamp(2rem,5vw,4rem); }
+  }
+  @keyframes pulseGold {
+    0%, 100% { text-shadow: 0 0 20px #fcd34d, 0 0 50px #fcd34d88; opacity: 0.85; }
+    50%       { text-shadow: 0 0 40px #fcd34d, 0 0 90px #fcd34d, 0 0 130px #f59e0b88; opacity: 1; }
+  }
+
+  /* GOLD PARTICLES */
+  .gold-particle {
+    position: fixed;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold), 0 0 20px #f59e0b;
+    pointer-events: none;
+    z-index: 9;
+    opacity: 0;
+  }
+
+  /* BIRTHDAY NAME */
+  #birthday-name {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  #birthday-name.visible { opacity: 1; }
+  #birthday-name .greeting {
+    display: block;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--violet);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: none;
+  }
+  #birthday-name .name-line {
+    display: block;
+    font-size: clamp(2.5rem, 6vw, 7rem);
+    font-weight: 600;
+    font-style: italic;
+    color: var(--white);
+    text-shadow: 0 0 40px #c084fc88, 0 0 80px #c084fc44;
+    line-height: 1.1;
+  }
+  .name-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(30px);
+    will-change: transform, opacity;
+    transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .name-letter.drop-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #birthday-name .sub-line {
+    display: block;
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    color: var(--rose);
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-top: 16px;
+    opacity: 0;
+    transition: opacity 1s ease 0.5s;
+  }
+
+  /* CARDS */
+  #cards-container {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 100px 40px 60px;
+    perspective: 1200px;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(192,132,252,0.22);
+    border-radius: 24px;
+    padding: 36px 28px;
+    width: clamp(200px, 28vw, 300px);
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    transform-style: preserve-3d;
+    box-shadow:
+      0 0 40px rgba(192,132,252,0.08),
+      0 20px 60px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.07);
+    opacity: 0;
+    will-change: transform, opacity;
+    transform: translateY(80px) translateZ(-100px);
+    transition: opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1);
+  }
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+  .card.c1.visible { animation: float3d-1 5s ease-in-out 0.5s infinite; }
+  .card.c2.visible { animation: float3d-2 6s ease-in-out 1s infinite; }
+  .card.c3.visible { animation: float3d-3 4.5s ease-in-out 0.2s infinite; }
+
+  @keyframes float3d-1 {
+    0%,100% { transform: translateY(0) rotateX(4deg) rotateY(-6deg); }
+    50%      { transform: translateY(-12px) rotateX(-4deg) rotateY(6deg); }
+  }
+  @keyframes float3d-2 {
+    0%,100% { transform: translateY(0) rotateX(-3deg) rotateY(5deg); }
+    50%      { transform: translateY(-16px) rotateX(3deg) rotateY(-5deg); }
+  }
+  @keyframes float3d-3 {
+    0%,100% { transform: translateY(0) rotateX(5deg) rotateY(4deg); }
+    50%      { transform: translateY(-10px) rotateX(-5deg) rotateY(-4deg); }
+  }
+
+  .card-emoji {
+    font-size: 2.8rem;
+    filter: drop-shadow(0 0 12px rgba(192,132,252,0.6));
+    animation: floatEmoji 3s ease-in-out infinite;
+  }
+  @keyframes floatEmoji {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-6px) scale(1.08); }
+  }
+  .card-text {
+    font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+    font-style: italic;
+    color: rgba(248,250,252,0.88);
+    line-height: 1.7;
+    text-shadow: 0 0 20px rgba(192,132,252,0.3);
+  }
+  .card-line {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--violet), transparent);
+    margin: 4px auto;
+  }
+
+  /* CONFETTI CANVAS */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  #confetti-canvas.active { opacity: 1; }
+
+  /* FINAL MESSAGE */
+  #final-msg {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.85rem, 1.8vw, 1.3rem);
+    font-style: italic;
+    color: var(--lilac);
+    text-align: center;
+    opacity: 0;
+    z-index: 15;
+    white-space: nowrap;
+    will-change: opacity;
+    text-shadow: 0 0 30px #f0abfc88;
+    letter-spacing: 0.05em;
+    transition: opacity 1.5s ease;
+    padding: 0 20px;
+  }
+  #final-msg.visible {
+    animation: pulseFinal 3s ease-in-out infinite;
+  }
+  @keyframes pulseFinal {
+    0%,100% { opacity: 0.75; text-shadow: 0 0 20px #f0abfc66; }
+    50%      { opacity: 1;    text-shadow: 0 0 40px #f0abfc, 0 0 70px #f0abfc66; }
+  }
+
+  /* NEBULA */
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+    animation: nebulaDrift linear infinite;
+    will-change: transform;
+  }
+  @keyframes nebulaDrift {
+    0%   { transform: translate(0,0) scale(1); }
+    33%  { transform: translate(30px,-20px) scale(1.05); }
+    66%  { transform: translate(-20px,30px) scale(0.97); }
+    100% { transform: translate(0,0) scale(1); }
+  }
+
+  /* ─── CARTOON POPUP ─── */
+  #cartoon-popup {
+    position: fixed;
+    bottom: 12%; right: 5%;
+    transform: translateX(0) translateZ(200px) scale(0);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    will-change: transform, opacity;
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+
+  #cartoon-popup.show {
+    animation: cartoonPop 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, cartoonFloat 4s ease-in-out infinite 1.5s;
+  }
+
+  @keyframes cartoonPop {
+    0% { transform: translateX(0) translateZ(200px) scale(0) rotateY(-30deg); opacity: 0; }
+    100% { transform: translateX(0) translateZ(0) scale(1) rotateY(0deg); opacity: 1; }
+  }
+
+  @keyframes cartoonFloat {
+    0%, 100% { transform: translateX(0) translateZ(0) scale(1) translateY(0) rotateY(0deg); }
+    50% { transform: translateX(0) translateZ(20px) scale(1.05) translateY(-15px) rotateY(10deg); }
+  }
+
+  .cartoon-images {
+    position: relative;
+    width: 140px; height: 140px;
+    transform-style: preserve-3d;
+  }
+
+  .fluent-char {
+    width: 120px;
+    position: absolute;
+    top: 0; left: 10px;
+    filter: drop-shadow(0 20px 20px rgba(0,0,0,0.5));
+    animation: charWobble 4s ease-in-out infinite;
+  }
+
+  .fluent-cake {
+    width: 70px;
+    position: absolute;
+    bottom: -5px; right: -15px;
+    filter: drop-shadow(0 15px 15px rgba(0,0,0,0.4));
+    transform: translateZ(50px);
+    animation: cakeFloat 3s ease-in-out infinite;
+  }
+
+  .cartoon-text {
+    margin-top: 5px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--white);
+    background: rgba(192, 132, 252, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(240, 171, 252, 0.4);
+    text-shadow: 0 0 10px rgba(240, 171, 252, 0.8);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+
+  @keyframes charWobble {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  @keyframes cakeFloat {
+    0%, 100% { transform: translateZ(50px) translateY(0); }
+    50% { transform: translateZ(50px) translateY(-8px) scale(1.1); }
+  }
+
+  @media (max-width: 768px) {
+    #cards-container {
+      flex-direction: column;
+      gap: 12px;
+      padding: 100px 20px 70px;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow-y: visible;
+    }
+    .card {
+      width: 90vw;
+      min-height: auto;
+      padding: 18px 20px;
+    }
+    .card-emoji { font-size: 2.2rem; }
+    #final-msg { bottom: auto; top: 7%; font-size: 0.95rem; }
+    
+    #cartoon-popup {
+      bottom: auto; top: 3%; right: 5%;
+      transform: scale(0.85);
+    }
+    @keyframes cartoonPop {
+      0% { transform: translateZ(200px) scale(0) rotateY(-30deg); opacity: 0; }
+      100% { transform: translateZ(0) scale(0.85) rotateY(0deg); opacity: 1; }
+    }
+    @keyframes cartoonFloat {
+      0%, 100% { transform: translateZ(0) scale(0.85) translateY(0) rotateY(0deg); }
+      50% { transform: translateZ(20px) scale(0.9) translateY(-15px) rotateY(10deg); }
+    }
+  }
+
+  /* Footer Signature */
+  #footer-sig {
+    position: fixed;
+    bottom: 3%; left: 3%;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.7rem, 2vw, 0.9rem);
+    color: var(--violet);
+    letter-spacing: 0.15em;
+    opacity: 0;
+    z-index: 100;
+    transition: opacity 1.5s ease;
+  }
+  #footer-sig.visible {
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div id="flash"></div>
+
+<!-- Nebulae -->
+<div class="nebula" style="width:600px;height:600px;background:radial-gradient(circle,#c084fc,transparent 70%);top:-100px;left:-150px;opacity:0.04;animation-duration:18s;"></div>
+<div class="nebula" style="width:500px;height:500px;background:radial-gradient(circle,#fb7185,transparent 70%);bottom:-80px;right:-100px;opacity:0.05;animation-duration:22s;"></div>
+<div class="nebula" style="width:400px;height:400px;background:radial-gradient(circle,#f0abfc,transparent 70%);top:30%;left:60%;opacity:0.03;animation-duration:15s;"></div>
+<div class="nebula" style="width:350px;height:350px;background:radial-gradient(circle,#fcd34d,transparent 70%);top:20%;right:10%;opacity:0.03;animation-duration:26s;"></div>
+<div class="nebula" style="width:450px;height:450px;background:radial-gradient(circle,#818cf8,transparent 70%);bottom:20%;left:5%;opacity:0.04;animation-duration:20s;"></div>
+
+<div id="stage">
+  <p id="intro-line">The universe has been counting down for exactly 20 years&hellip;</p>
+  <div id="number20">20th</div>
+
+  <div id="birthday-name">
+    <span class="greeting">✦ &nbsp; Happy Birthday &nbsp; ✦</span>
+    <span class="name-line" id="name-target"></span>
+    <span class="sub-line" id="sub-line-el">You are the universe's finest creation</span>
+  </div>
+
+  <div id="cards-container">
+    <div class="card c1">
+      <div class="card-emoji">🌸</div>
+      <div class="card-line"></div>
+      <p class="card-text">"enna solla nu therla ok unn b day  happy irru na illa nu fell panatha pathukula 29 varan."</p>
+    </div>
+    <div class="card c2">
+      <div class="card-emoji">✨</div>
+      <div class="card-line"></div>
+      <p class="card-text">"wishing you the day filled with happines and year filled with joy Akka dash."</p>
+    </div>
+    <div class="card c3">
+      <div class="card-emoji">🎂</div>
+      <div class="card-line"></div>
+      <p class="card-text">"From your brother, with all the love in every galaxy — Happy 20th, dogg uhh."</p>
+    </div>
+  </div>
+
+  <p id="final-msg">You are someone the stars made on purpose. 🌟</p>
+
+  <!-- 3D Cartoon Popup -->
+  <div id="cartoon-popup">
+    <div class="cartoon-images">
+      <img class="fluent-char" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Bear/3D/bear_3d.png" alt="Bear">
+      <img class="fluent-cake" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Birthday%20cake/3D/birthday_cake_3d.png" alt="Card">
+    </div>
+    <div class="cartoon-text">Happy Birthday!</div>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Background Music -->
+<!-- You can swap the src with your own local music.mp3 file if you prefer -->
+<audio id="bg-music" src="you_and_i.mp3" autoplay loop></audio>
+
+<script>
+// ─── MUSIC AUTOPLAY ──────────────────────────────────
+(function() {
+  const music = document.getElementById("bg-music");
+  music.volume = 0.6;
+  
+  const playPromise = music.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(() => {
+      // Browsers restrict audio autoplay. Fallback to play on first interaction anywhere.
+      const startMusic = () => {
+        music.play();
+        window.removeEventListener('click', startMusic);
+        window.removeEventListener('touchstart', startMusic);
+        window.removeEventListener('keydown', startMusic);
+      };
+      window.addEventListener('click', startMusic);
+      window.addEventListener('touchstart', startMusic);
+      window.addEventListener('keydown', startMusic);
+    });
+  }
+})();
+
+// ─── CONFIG ─────────────────────────────────────────
+const SISTER_NAME = "Akshya"; // ← CHANGE THIS
+
+// ─── STAR FIELD ──────────────────────────────────────
+const bgCanvas = document.getElementById('canvas-bg');
+const bgCtx = bgCanvas.getContext('2d');
+let W, H, stars = [], frame = 0;
+
+function resize() {
+  W = bgCanvas.width = window.innerWidth;
+  H = bgCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Star {
+  constructor() { this.reset(true); }
+  reset(initial) {
+    this.x = (Math.random() - 0.5) * W * 3;
+    this.y = (Math.random() - 0.5) * H * 3;
+    this.z = initial ? Math.random() * W : W;
+    this.size = Math.random() * 2 + 0.5;
+    this.speed = Math.random() * 1.5 + 0.4;
+    this.twinkleOffset = Math.random() * Math.PI * 2;
+    this.twinkleSpeed = Math.random() * 0.04 + 0.01;
+  }
+  update() {
+    this.z -= this.speed;
+    if (this.z <= 0) this.reset(false);
+  }
+  draw() {
+    const sx = (this.x / this.z) * W + W / 2;
+    const sy = (this.y / this.z) * H + H / 2;
+    if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) { this.reset(false); return; }
+    const size = (1 - this.z / W) * this.size * 2.5;
+    const tw = 0.5 + 0.5 * Math.sin(frame * this.twinkleSpeed + this.twinkleOffset);
+    const opacity = tw * (1 - this.z / W) * 0.95 + 0.05;
+    bgCtx.beginPath();
+    bgCtx.arc(sx, sy, Math.max(0.3, size), 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(248,250,252,${opacity})`;
+    bgCtx.fill();
+    if (size > 1.5) {
+      bgCtx.beginPath();
+      bgCtx.arc(sx, sy, size * 2.5, 0, Math.PI * 2);
+      bgCtx.fillStyle = `rgba(192,132,252,${opacity * 0.15})`;
+      bgCtx.fill();
+    }
+  }
+}
+
+for (let i = 0; i < 300; i++) stars.push(new Star());
+
+// ─── SHOOTING STARS ────────────────────────────────────
+class ShootingStar {
+  constructor() { this.reset(); this.active = false; }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = 0;
+    this.length = Math.random() * 80 + 30; // tail length
+    this.speed = Math.random() * 15 + 15;
+    this.angle = Math.PI / 4 + (Math.random() - 0.5) * 0.2; // roughly diagonal
+    this.opacity = 0;
+    this.active = false;
+    this.timer = Math.random() * 400 + 100; // frames before launch
+  }
+  update() {
+    if (!this.active) {
+      this.timer--;
+      if (this.timer <= 0) { this.active = true; this.opacity = 1; }
+      return;
+    }
+    this.x -= Math.cos(this.angle) * this.speed; // move left and down
+    this.y += Math.sin(this.angle) * this.speed;
+    this.opacity -= 0.012;
+    if (this.opacity <= 0 || this.x < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    if (!this.active) return;
+    const tailX = this.x + Math.cos(this.angle) * this.length;
+    const tailY = this.y - Math.sin(this.angle) * this.length;
+    
+    // Draw trail gradient
+    const grad = bgCtx.createLinearGradient(this.x, this.y, tailX, tailY);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+    grad.addColorStop(1, `rgba(255, 255, 255, 0)`);
+    
+    bgCtx.beginPath();
+    bgCtx.moveTo(this.x, this.y);
+    bgCtx.lineTo(tailX, tailY);
+    bgCtx.strokeStyle = grad;
+    bgCtx.lineWidth = 1.5;
+    bgCtx.stroke();
+    
+    // Draw star head
+    bgCtx.beginPath();
+    bgCtx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+    bgCtx.fill();
+  }
+}
+const shootingStars = [];
+for (let i = 0; i < 4; i++) shootingStars.push(new ShootingStar());
+
+function animateStars() {
+  bgCtx.clearRect(0, 0, W, H);
+  bgCtx.fillStyle = '#000008';
+  bgCtx.fillRect(0, 0, W, H);
+  stars.forEach(s => { s.update(); s.draw(); });
+  shootingStars.forEach(s => { s.update(); s.draw(); });
+  frame++;
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+// ─── GOLD PARTICLES ──────────────────────────────────
+function spawnGoldParticles() {
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'gold-particle';
+    const angle = (i / 14) * Math.PI * 2 + Math.random() * 0.5;
+    const dist = 120 + Math.random() * 180;
+    const tx = Math.cos(angle) * dist, ty = Math.sin(angle) * dist;
+    el.style.left = cx + 'px'; el.style.top = cy + 'px';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.animate([
+      { opacity: 0, transform: 'translate(-50%,-50%) scale(0)' },
+      { opacity: 1, transform: `translate(calc(-50% + ${tx * 0.3}px), calc(-50% + ${ty * 0.3}px)) scale(1.5)`, offset: 0.2 },
+      { opacity: 0.8, transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.8)`, offset: 0.7 },
+      { opacity: 0, transform: `translate(calc(-50% + ${tx * 1.3}px), calc(-50% + ${ty * 1.3 + 60}px)) scale(0.2)` }
+    ], { duration: 2200 + Math.random() * 800, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards', delay: Math.random() * 300 })
+    .addEventListener('finish', () => el.remove());
+  }
+}
+
+// ─── CONFETTI ────────────────────────────────────────
+const confCanvas = document.getElementById('confetti-canvas');
+const confCtx = confCanvas.getContext('2d');
+let confParticles = [], confRunning = false;
+const confColors = ['#fcd34d','#c084fc','#fb7185','#f0abfc','#f8fafc','#818cf8','#34d399'];
+
+class ConfettiPiece {
+  constructor() {
+    this.x = confCanvas.width / 2;
+    this.y = confCanvas.height / 2;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 14 + 4;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed - 8;
+    this.color = confColors[Math.floor(Math.random() * confColors.length)];
+    this.size = Math.random() * 10 + 5;
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.3;
+    this.life = 1;
+    this.decay = Math.random() * 0.012 + 0.008;
+    this.isCircle = Math.random() > 0.5;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.35;
+    this.vx *= 0.99;
+    this.rot += this.rotSpeed;
+    this.life -= this.decay;
+  }
+  draw() {
+    confCtx.save();
+    confCtx.globalAlpha = Math.max(0, this.life);
+    confCtx.translate(this.x, this.y);
+    confCtx.rotate(this.rot);
+    confCtx.fillStyle = this.color;
+    if (this.isCircle) {
+      confCtx.beginPath();
+      confCtx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+      confCtx.fill();
+    } else {
+      confCtx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+    }
+    confCtx.restore();
+  }
+}
+
+function launchConfetti() {
+  confCanvas.width = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+  confCanvas.classList.add('active');
+  for (let i = 0; i < 120; i++) confParticles.push(new ConfettiPiece());
+  confRunning = true;
+
+  // Flash
+  const flash = document.getElementById('flash');
+  flash.style.opacity = '0.18';
+  setTimeout(() => flash.style.opacity = '0', 300);
+
+  function loop() {
+    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    confParticles.forEach(p => { p.update(); p.draw(); });
+    confParticles = confParticles.filter(p => p.life > 0);
+    if (confParticles.length > 0) requestAnimationFrame(loop);
+    else { confCanvas.classList.remove('active'); confRunning = false; }
+  }
+  loop();
+}
+
+// ─── NAME REVEAL ────────────────────────────────────
+function revealName() {
+  const nameEl = document.getElementById('name-target');
+  const greeting = document.querySelector('.greeting');
+  const subLine = document.getElementById('sub-line-el');
+  const name = SISTER_NAME;
+  nameEl.innerHTML = '';
+  [...name].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'name-letter';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    nameEl.appendChild(span);
+    setTimeout(() => span.classList.add('drop-in'), 200 + i * 90);
+  });
+  greeting.style.animation = 'none';
+  greeting.style.transition = 'opacity 1s ease';
+  setTimeout(() => greeting.style.opacity = '1', 100);
+  setTimeout(() => { subLine.style.opacity = '1'; }, name.length * 90 + 600);
+}
+
+// ─── MAIN TIMELINE ────────────────────────────────────
+function runTimeline() {
+  const introLine = document.getElementById('intro-line');
+  const num20 = document.getElementById('number20');
+  const bdayName = document.getElementById('birthday-name');
+  const cards = document.querySelectorAll('.card');
+  const finalMsg = document.getElementById('final-msg');
+
+  // 0–2s: darkness (stars already running)
+  // 2s: intro line
+  setTimeout(() => {
+    introLine.classList.add('visible');
+  }, 2000);
+
+  // 4s: fade out intro
+  setTimeout(() => {
+    introLine.classList.remove('visible');
+    introLine.classList.add('fade-out');
+  }, 4200);
+
+  // 5s: 20 explodes in
+  setTimeout(() => {
+    num20.classList.remove('shrink-corner');
+    num20.classList.add('explode');
+    spawnGoldParticles();
+  }, 5000);
+
+  // 8s: shrink 20 to corner, show name
+  setTimeout(() => {
+    num20.classList.remove('explode');
+    num20.classList.add('shrink-corner');
+    bdayName.classList.add('visible');
+    revealName();
+  }, 8500);
+
+  // 11s: show cards one by one
+  setTimeout(() => {
+    bdayName.classList.remove('visible');
+    bdayName.style.transition = 'opacity 0.8s ease';
+    bdayName.style.opacity = '0';
+  }, 11500);
+
+  setTimeout(() => {
+    cards[0].classList.add('visible');
+  }, 12000);
+  setTimeout(() => {
+    cards[1].classList.add('visible');
+  }, 13200);
+  setTimeout(() => {
+    cards[2].classList.add('visible');
+  }, 14400);
+
+  // 20s: confetti
+  setTimeout(() => {
+    launchConfetti();
+  }, 20000);
+
+  // 21.5s: 3D Cartoon popup
+  setTimeout(() => {
+    const cartoon = document.getElementById('cartoon-popup');
+    cartoon.classList.add('show');
+  }, 21500);
+
+  // 22s: final message
+  setTimeout(() => {
+    finalMsg.style.opacity = '1';
+    finalMsg.classList.add('visible');
+    const footerSig = document.getElementById('footer-sig');
+    if (footerSig) footerSig.classList.add('visible');
+  }, 22000);
+}
+
+// Start after tiny delay for fonts
+setTimeout(runTimeline, 300);
+</script>
+
+<!-- Footer Signature -->
+<div id="footer-sig">- with love lalu</div>
+</body>
+</html>
