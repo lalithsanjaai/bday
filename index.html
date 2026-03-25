@@ -505,9 +505,47 @@
   #footer-sig.visible {
     opacity: 0.8;
   }
+
+  /* START OVERLAY */
+  #start-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  .start-btn {
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--white);
+    background: rgba(192, 132, 252, 0.15);
+    border: 1px solid rgba(192, 132, 252, 0.4);
+    border-radius: 30px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(192, 132, 252, 0.2);
+    animation: pulseStart 2s infinite;
+    transition: transform 0.2s;
+  }
+  .start-btn:active {
+    transform: scale(0.95);
+  }
+  @keyframes pulseStart {
+    0%, 100% { box-shadow: 0 0 20px rgba(192, 132, 252, 0.2); }
+    50% { box-shadow: 0 0 30px rgba(192, 132, 252, 0.5), inset 0 0 10px rgba(192, 132, 252, 0.2); }
+  }
 </style>
 </head>
 <body>
+
+<div id="start-overlay">
+  <button class="start-btn" id="start-btn">Tap to Open ✨</button>
+</div>
 
 <canvas id="canvas-bg"></canvas>
 <div id="flash"></div>
@@ -563,27 +601,29 @@
 
 <!-- Background Music -->
 <!-- You can swap the src with your own local music.mp3 file if you prefer -->
-<audio id="bg-music" src="you_and_i.mp3" autoplay loop></audio>
+<audio id="bg-music" src="you_and_i.mp3" loop></audio>
 
 <script>
-// ─── MUSIC AUTOPLAY ──────────────────────────────────
+// ─── START EXPERIENCE & MUSIC ─────────────────────────
 (function() {
   const music = document.getElementById("bg-music");
   music.volume = 0.6;
   
-  const playPromise = music.play();
-  if (playPromise !== undefined) {
-    playPromise.catch(() => {
-      // Browsers restrict audio autoplay. Fallback to play on first interaction anywhere.
-      const startMusic = () => {
-        music.play();
-        window.removeEventListener('click', startMusic);
-        window.removeEventListener('touchstart', startMusic);
-        window.removeEventListener('keydown', startMusic);
-      };
-      window.addEventListener('click', startMusic);
-      window.addEventListener('touchstart', startMusic);
-      window.addEventListener('keydown', startMusic);
+  const startBtn = document.getElementById('start-btn');
+  const startOverlay = document.getElementById('start-overlay');
+  
+  if(startBtn) {
+    startBtn.addEventListener('click', () => {
+      // Play music gracefully
+      music.play().catch(() => {});
+      
+      // Fade out overlay
+      startOverlay.style.opacity = '0';
+      setTimeout(() => {
+        startOverlay.remove();
+        // Start the timeline experience immediately after tap
+        runTimeline();
+      }, 800);
     });
   }
 })();
@@ -885,8 +925,8 @@ function runTimeline() {
   }, 22000);
 }
 
-// Start after tiny delay for fonts
-setTimeout(runTimeline, 300);
+// Timeline starts after user taps the overlay button
+// setTimeout(runTimeline, 300);
 </script>
 
 <!-- Footer Signature -->
